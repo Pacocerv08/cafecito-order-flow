@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the cafeteria experience on the index route and use the generated browser database client for the intentionally public demo tables; there are no app-owned accounts.
+- Store ticket and kitchen-view continuity in sessionStorage, and poll active data at the shared interval; refreshes must preserve the current session's view state.

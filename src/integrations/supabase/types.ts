@@ -22,6 +22,7 @@ export type Database = {
           name: string
           price: number
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           id?: number
@@ -41,22 +42,26 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
+          customer_name: string | null
           id: number
-          lines: Json
+          lines: NonNullable<Json>
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          customer_name?: string | null
           id?: never
-          lines: Json
+          lines: NonNullable<Json>
           status?: string
           total: number
         }
         Update: {
           created_at?: string
+          customer_name?: string | null
           id?: never
-          lines?: Json
+          lines?: NonNullable<Json>
           status?: string
           total?: number
         }

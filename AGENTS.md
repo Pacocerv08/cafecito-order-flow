@@ -31,3 +31,4 @@ use the editor.
 
 - Keep the cafeteria experience on the index route and use the generated browser database client for the intentionally public demo tables; there are no app-owned accounts.
 - Store ticket and kitchen-view continuity in sessionStorage, and poll active data at the shared interval; refreshes must preserve the current session's view state.
+- Keep chat UI in src/components/cafeteria-chat.tsx and its HTTP contract in src/lib/cafeteria-chat.ts, using src/config.ts for the base URL; return ticket IDs to the index route so chat and cart share ticket polling.

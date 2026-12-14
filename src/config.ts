@@ -1,0 +1,1 @@
+export const API_URL = "https://itam-bot-api.onrender.com";

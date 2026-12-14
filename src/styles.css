@@ -175,6 +175,10 @@
 .status-pendiente { background: var(--warm); color: var(--warm-foreground); }
 .status-lista { background: var(--secondary); color: var(--primary); }
 .status-cancelada { background: var(--muted); color: var(--destructive); }
+.cafeteria-chat-panel { width: 384px; height: min(480px, calc(100dvh - 48px)); border-radius: 12px; }
+@media (max-width: 639px) {
+  .cafeteria-chat-panel { inset: 0 !important; width: 100%; height: 100dvh; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
+}
 @media (max-width: 640px) {
   .menu-banner { height: 190px; }
   .menu-banner-copy { width: 48%; padding: 20px; }

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { cartLines, orderTotal, kitchenPasswordMatches, requiredCustomerName, POLL_INTERVAL, type Item, type Line } from '@/lib/cafeteria';
 import food from '@/assets/cafeteria-food.asset.json';
+import { CafeteriaChat } from '@/components/cafeteria-chat';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -40,6 +41,7 @@ function Index() {
   const [changing, setChanging] = useState<string | null>(null);
   const [error, setError] = useState('');
   const submitting = useRef(false);
+  const confirmButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const stored = sessionStorage.getItem('cafeteria-ticket');
@@ -165,7 +167,7 @@ function Index() {
           <aside className="order-panel p-6 lg:sticky lg:top-6"><h2 className="flex items-center gap-2 text-lg font-semibold"><ShoppingBag className="size-5 text-primary" />Tu pedido{count > 0 && <span className="ml-auto text-sm text-muted-foreground">{count}</span>}</h2>
             {lines.length === 0 ? <div className="flex min-h-52 flex-col items-center justify-center gap-3 text-center"><div className="flex size-16 items-center justify-center rounded-full bg-muted"><ShoppingBag className="size-7 text-muted-foreground" /></div><p className="text-sm font-medium">Un antojo por aquí…</p><p className="text-xs text-muted-foreground">Tu pedido está vacío</p></div> : <div className="my-6 space-y-4">{lines.map(line => <div key={line.item_id} className="flex justify-between gap-4 text-sm"><span><span className="mr-2 text-primary">{line.qty}×</span>{line.name}</span><span className="shrink-0 font-medium">{money(line.price * line.qty)}</span></div>)}</div>}
             <div className="mb-5 flex items-center justify-between border-t pt-5"><span className="font-medium">Total</span><span className="text-2xl font-bold">{money(total)}<span className="ml-1 text-xs font-normal text-muted-foreground">MXN</span></span></div>
-            <Button className="h-12 w-full text-sm" disabled={!lines.length || busy} onClick={() => { setError(''); setNamePromptOpen(true); }}>{busy ? 'Confirmando…' : 'Confirmar pedido'}<ArrowRight /></Button>
+            <Button ref={confirmButton} className="h-12 w-full text-sm" disabled={!lines.length || busy} onClick={() => { setError(''); setNamePromptOpen(true); }}>{busy ? 'Confirmando…' : 'Confirmar pedido'}<ArrowRight /></Button>
             <p className="mt-4 text-center text-xs text-muted-foreground">Paga en caja al recoger</p>
           </aside>
         </div>
@@ -181,6 +183,11 @@ function Index() {
         <section><h3 className="mb-5 flex items-center gap-3 text-xl font-semibold">Pedidos<span className="rounded-md bg-secondary px-2 py-1 text-sm text-primary">{ordersQuery.data?.length ?? 0}</span></h3>{ordersQuery.isError && <p role="alert" className="text-destructive">No se pudieron cargar los pedidos. Reintentando…</p>}{ordersQuery.isPending && <p className="text-muted-foreground">Cargando pedidos…</p>}{ordersQuery.data?.length === 0 && <div className="flex min-h-64 flex-col items-center justify-center border-y text-center"><ChefHat className="mb-4 size-10 text-muted-foreground" /><p className="font-medium">Todo al día</p><p className="mt-2 text-sm text-muted-foreground">No hay pedidos pendientes</p></div>}<div className="space-y-4">{ordersQuery.data?.map(order => <article key={order.id} className="order-panel p-6"><div className="mb-5 flex items-center justify-between gap-4"><h4 className="text-xl font-bold">Ticket #{order.id}</h4><span className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</span></div>{order.customer_name && <p className="mb-4 break-words font-medium">{order.customer_name}</p>}<div className="space-y-3">{order.lines.map(line => <p key={line.item_id} className="text-sm"><span className="mr-2 font-semibold text-primary">{line.qty}×</span>{line.name}</p>)}</div><div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t pt-5"><span className="text-xl font-semibold">{money(order.total)}<span className="ml-1 text-xs text-muted-foreground">MXN</span></span><div className="flex gap-2"><Button variant="outline" className="h-11" disabled={changing !== null} onClick={() => void updateOrder(order.id, 'cancelada')}><X />Cancelar</Button><Button className="h-11" disabled={changing !== null} onClick={() => void updateOrder(order.id, 'lista')}><Check />Lista</Button></div></div></article>)}</div></section></div>
       </>}
     </main>
+    <CafeteriaChat visible={mode === 'cliente' && !namePromptOpen} confirmButton={confirmButton} onTicket={id => {
+      sessionStorage.setItem('cafeteria-ticket', String(id)); setTicketId(id); setQuantities({});
+      void cache.invalidateQueries({ queryKey: ['ticket', id] });
+      void cache.invalidateQueries({ queryKey: ['pending-orders'] });
+    }} />
     <footer className="mx-auto flex max-w-6xl items-center justify-between gap-4 border-t px-5 py-6 text-xs text-muted-foreground sm:px-8"><span className="flex items-center gap-2"><Utensils className="size-3" />Cafetería</span><span>De nuestra cocina a tu mesa.</span></footer>
   </div>;
 }
